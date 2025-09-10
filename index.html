@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Smart Home Control (MQTT)</title>
+      <link rel="stylesheet" href="styles.css" />
+      <!-- MQTT.js (browser version) -->
+      <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+   </head>
+   <body data-theme="light">
+      <div class="connection-indicator disconnected" id="connectionStatus">● Disconnected</div>
+
+      <!-- Login Page -->
+      <div id="loginPage">
+         <div class="login-container">
+            <div class="login-box fade-in">
+               <div class="login-header">
+                  <h1>🏠 Smart Home</h1>
+                  <p>Sign in to access your controls</p>
+               </div>
+               <form id="loginForm">
+                  <div class="form-group">
+                     <label class="form-label">Username</label>
+                     <input
+                        type="text"
+                        id="username"
+                        class="form-input"
+                        placeholder="Enter username"
+                        required
+                     />
+                  </div>
+                  <div class="form-group">
+                     <label class="form-label">Password</label>
+                     <input
+                        type="password"
+                        id="password"
+                        class="form-input"
+                        placeholder="Enter password"
+                        required
+                     />
+                  </div>
+                  <div class="form-checkbox">
+                     <input type="checkbox" id="rememberMe" />
+                     <label for="rememberMe">Remember Me</label>
+                  </div>
+                  <button
+                     type="submit"
+                     class="btn btn-primary"
+                     id="loginBtn"
+                     style="width: 100%; justify-content: center"
+                  >
+                     🔑 Sign In
+                  </button>
+                  <div id="loginError" class="error-message"></div>
+                  <div id="loginWarning" class="warning-message"></div>
+               </form>
+            </div>
+         </div>
+      </div>
+
+      <!-- Main Dashboard -->
+      <div id="mainPage" class="hidden">
+         <div class="container">
+            <header class="header fade-in">
+               <div class="logo">
+                  <div class="logo-icon">🏠</div>
+                  <div class="logo-text">Smart Home Control</div>
+               </div>
+               <div class="header-controls">
+                  <div class="theme-toggle">
+                     <button class="theme-toggle-btn active" onclick="setTheme('light')">
+                        ☀️ Light
+                     </button>
+                     <button class="theme-toggle-btn" onclick="setTheme('dark')">🌙 Dark</button>
+                  </div>
+                  <button class="btn btn-secondary" onclick="showChangePassword()">
+                     ⚙️ Change Credentials
+                  </button>
+                  <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+               </div>
+            </header>
+
+            <div class="status-bar fade-in">
+               <div class="status-grid">
+                  <div class="status-item">
+                     <div class="status-icon connected">📶</div>
+                     <div class="status-text">
+                        <h3>Connection</h3>
+                        <p id="brokerStatus">Connecting...</p>
+                     </div>
+                  </div>
+                  <div class="status-item">
+                     <div class="status-icon info">⚡</div>
+                     <div class="status-text">
+                        <h3>Active Relays</h3>
+                        <p id="activeCount">0 of 4</p>
+                     </div>
+                  </div>
+                  <div class="status-item">
+                     <div class="status-icon info">🕒</div>
+                     <div class="status-text">
+                        <h3>Last Update</h3>
+                        <p id="lastUpdate">Just now</p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            <div class="controls-grid fade-in">
+               <div class="switch-card" id="switch1">
+                  <div class="switch-header">
+                     <div class="switch-info">
+                        <h3>Living Room Lights</h3>
+                        <p>Relay 1</p>
+                     </div>
+                     <div class="switch-toggle" onclick="toggleSwitch(1)"></div>
+                  </div>
+                  <div class="switch-status">
+                     <div class="status-dot"></div>
+                     <span>OFF</span>
+                  </div>
+               </div>
+
+               <div class="switch-card" id="switch2">
+                  <div class="switch-header">
+                     <div class="switch-info">
+                        <h3>Bedroom Fan</h3>
+                        <p>Relay 2</p>
+                     </div>
+                     <div class="switch-toggle" onclick="toggleSwitch(2)"></div>
+                  </div>
+                  <div class="switch-status">
+                     <div class="status-dot"></div>
+                     <span>OFF</span>
+                  </div>
+               </div>
+
+               <div class="switch-card" id="switch3">
+                  <div class="switch-header">
+                     <div class="switch-info">
+                        <h3>Kitchen Appliances</h3>
+                        <p>Relay 3</p>
+                     </div>
+                     <div class="switch-toggle" onclick="toggleSwitch(3)"></div>
+                  </div>
+                  <div class="switch-status">
+                     <div class="status-dot"></div>
+                     <span>OFF</span>
+                  </div>
+               </div>
+
+               <div class="switch-card" id="switch4">
+                  <div class="switch-header">
+                     <div class="switch-info">
+                        <h3>Garden Lights</h3>
+                        <p>Relay 4</p>
+                     </div>
+                     <div class="switch-toggle" onclick="toggleSwitch(4)"></div>
+                  </div>
+                  <div class="switch-status">
+                     <div class="status-dot"></div>
+                     <span>OFF</span>
+                  </div>
+               </div>
+            </div>
+
+            <div class="master-controls fade-in">
+               <h2>Master Controls</h2>
+               <div class="master-buttons">
+                  <button class="master-btn on" id="allOnBtn" onclick="allSwitchesOn()">
+                     ⚡ Turn All ON
+                  </button>
+                  <button class="master-btn off" id="allOffBtn" onclick="allSwitchesOff()">
+                     🔌 Turn All OFF
+                  </button>
+               </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- Change Password Page -->
+      <div id="changePasswordPage" class="hidden">
+         <div class="change-password-container">
+            <div class="change-password-box fade-in">
+               <div class="login-header">
+                  <h1>⚙️ Change Credentials</h1>
+                  <p>Update your username and password</p>
+               </div>
+               <form id="changePasswordForm">
+                  <div class="form-group">
+                     <label class="form-label">Current Password</label>
+                     <input
+                        type="password"
+                        id="currentPassword"
+                        class="form-input"
+                        placeholder="Enter current password"
+                        required
+                     />
+                  </div>
+                  <div class="form-group">
+                     <label class="form-label">New Username</label>
+                     <input
+                        type="text"
+                        id="newUsername"
+                        class="form-input"
+                        placeholder="Enter new username"
+                        required
+                     />
+                  </div>
+                  <div class="form-group">
+                     <label class="form-label">New Password</label>
+                     <input
+                        type="password"
+                        id="newPassword"
+                        class="form-input"
+                        placeholder="Enter new password"
+                        required
+                     />
+                  </div>
+                  <div class="form-group">
+                     <label class="form-label">Confirm New Password</label>
+                     <input
+                        type="password"
+                        id="confirmPassword"
+                        class="form-input"
+                        placeholder="Confirm new password"
+                        required
+                     />
+                  </div>
+                  <div style="display: flex; gap: 1rem">
+                     <button
+                        type="button"
+                        class="btn btn-secondary"
+                        onclick="showMainPage()"
+                        style="flex: 1; justify-content: center"
+                     >
+                        ← Back
+                     </button>
+                     <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="changePasswordBtn"
+                        style="flex: 1; justify-content: center"
+                     >
+                        💾 Update
+                     </button>
+                  </div>
+                  <div id="changePasswordError" class="error-message"></div>
+                  <div id="changePasswordSuccess" class="success-message"></div>
+                  <div id="changePasswordWarning" class="warning-message"></div>
+               </form>
+            </div>
+         </div>
+      </div>
+
+      <script src="script.js"></script>
+   </body>
+</html>
